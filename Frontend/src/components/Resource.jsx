@@ -5,9 +5,10 @@ import { api } from '../services/api';
 import { show, showField } from './config';
 import { expandScientific } from '../utils/identifier';
 import { downloadXlsx } from '../utils/downloadXlsx';
+import { LoadingPanel, LoadError, RefreshButton } from './Loading';
 
 function Field({ def: [key, label, type = 'text', optional], value, editing, set, onNavigate, localSomali }) {
-  const refs = useFetch(type.ref || '/reports/summary');
+  const refs = useFetch(type.ref || null);
   const options = type.ref ? (refs.data || []).map?.((x) => [x._id, show(x)]) : Array.isArray(type) && type.map((x) => Array.isArray(x) ? x : [x, x]);
   const required = !optional && !(editing && type === 'password');
   const emptyOption = localSomali
@@ -50,7 +51,7 @@ const attendanceExcelKeys = ['activityTitle', 'activityDate', 'activityLocation'
 const attendanceExcelHeaders = ['Hawsha', 'Taariikhda', 'Goobta', 'Magaca xubinta', 'Aqoonsiga xubinta', 'Telefoonka', 'Xaaladda'];
 
 export default function Resource({ title, cfg, admin, onNavigate }) {
-  const { data, error, load } = useFetch(cfg.path);
+  const { data, error, loading, load } = useFetch(cfg.path);
   const [form, setForm] = useState(null);
   const [view, setView] = useState(null);
   const [q, setQ] = useState('');
@@ -70,7 +71,7 @@ export default function Resource({ title, cfg, admin, onNavigate }) {
       .catch((loadError) => { if (active) setXlsxError(loadError.message); });
     return () => { active = false; };
   }, [isAttendance]);
-  const feedback = msg || error;
+  const feedback = msg;
   const isSuccess = msg === 'Xogta waa la kaydiyey.' || msg === 'Xogta waa la tirtiray.' || msg === 'Faylka Excel waa la soo dejinayaa.' || /^[1-9]\d* xub(?:in|nood) ayaa la soo geliyey$/.test(msg);
   const all = data || [];
   const rows = all.filter((r) => cfg.cols.map((c) => show(r[c])).join(' ').toLowerCase().includes(q.toLowerCase())
@@ -182,11 +183,14 @@ export default function Resource({ title, cfg, admin, onNavigate }) {
   };
   return <section className={`space-y-3 ${isAttendance ? 'attendance-page' : ''}`}>
     <div className={`flex justify-between ${isAttendance ? 'attendance-actions' : ''}`}><h1 className="text-2xl font-bold text-blue-950">{displayTitle}</h1><div className="flex flex-wrap gap-2">
+      <RefreshButton loading={loading} onRefresh={load} />
       {title === 'Members' && <label className="btn cursor-pointer">{importing ? 'Importing…' : 'Import Excel'}<input className="hidden" type="file" accept=".xlsx,.xls" disabled={importing} onChange={importMembers} /></label>}
       {isAttendance && <button className="btn attendance-export-btn" disabled={!data || !XLSX} onClick={downloadAttendanceExcel}><FileSpreadsheet size={17} />{XLSX ? 'Soo dejiso Excel' : 'Diyaarinaya Excel…'}</button>}
       {isAttendance && <button type="button" className="attendance-print-btn" onClick={() => window.print()}><Printer size={17} />Daabac</button>}
       <button className="btn" onClick={() => { setMsg(''); setForm({}); }}>{localSomali ? 'Ku dar' : 'Add'}</button>
     </div></div>
+    {!data && loading && <LoadingPanel />}
+    {error && <LoadError message={error} onRetry={load} />}
     {isAttendance && xlsxError && <p role="alert" className="report-export-error">Excel lama diyaarin karin: {xlsxError}</p>}
     {isAttendance && <header className="attendance-print-heading">
       <h1>Warbixinta xaadirinta</h1>
@@ -211,7 +215,7 @@ export default function Resource({ title, cfg, admin, onNavigate }) {
       {cfg.filters?.map((k) => <select key={k} className="max-w-44" onChange={(e) => setFilters({ ...filters, [k]: e.target.value })}>
         <option value="">{localSomali ? `Dhammaan ${k === 'status' ? 'xaaladaha' : 'hawlaha'}` : `Any ${k}`}</option>{[...new Set(all.map((r) => show(r[k])))].map((v) => <option key={v} value={v}>{k === 'status' ? showField(k, v) : v}</option>)}</select>)}
     </div>
-    <div className={`card overflow-x-auto ${isAttendance ? 'attendance-screen-table' : ''}`}><table className="w-full text-left text-sm">
+    {data && <div className={`card overflow-x-auto ${isAttendance ? 'attendance-screen-table' : ''}`}><table className="w-full text-left text-sm">
       <thead><tr>{cfg.cols.map((c) => <th key={c} className="p-2 capitalize">{localSomali ? ({ activity: 'Hawsha', member: 'Xubin', status: 'Xaaladda' }[c] || c) : c === 'memberId' ? 'Member ID' : c === 'fullName' ? 'Full name' : c}</th>)}<th className={isAttendance ? 'attendance-actions-column' : ''} /></tr></thead>
       <tbody>{rows.map((r) => <tr key={r._id} className="border-t border-sky-100">
         {cfg.cols.map((c) => <td key={c} className="p-2">{showField(c, r[c])}</td>)}
@@ -221,7 +225,7 @@ export default function Resource({ title, cfg, admin, onNavigate }) {
           {admin && <button aria-label="Delete" onClick={() => confirm('Delete this record?') && act(() => api(`${cfg.path}/${r._id}`, 'DELETE'), 'Xogta waa la tirtiray.')}><Trash2 size={16} /></button>}
         </td></tr>)}</tbody></table>
       {!rows.length && <p className="p-3 text-slate-500">{data ? localSomali ? 'Diiwaan lama helin.' : 'No records found.' : localSomali ? 'Soo raraya…' : 'Loading…'}</p>}
-    </div>
+    </div>}
     {isAttendance && <div className="attendance-print-table">
       <table><thead><tr>{attendanceExcelHeaders.map((header) => <th key={header}>{header}</th>)}</tr></thead>
         <tbody>{attendanceExcelRows.map((row, index) => <tr key={rows[index]._id || index}>{row.map((value, column) => <td key={attendanceExcelKeys[column]}>{value}</td>)}</tr>)}</tbody>

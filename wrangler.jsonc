@@ -1,0 +1,12 @@
+{
+  "name": "midowgadhalinyaradacalas1",
+  "main": "Backend/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "build": { "command": "npm ci --prefix Backend && npm ci --prefix Frontend && npm run build" },
+  "assets": {
+    "directory": "./Frontend/dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  }
+}

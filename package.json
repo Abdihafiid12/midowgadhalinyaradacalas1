@@ -1,0 +1,8 @@
+{
+  "name": "yrms",
+  "private": true,
+  "scripts": {
+    "build": "npm run build --prefix Frontend",
+    "build:pages": "npm run build && node cloudflare-pages/build.mjs"
+  }
+}

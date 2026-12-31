@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Download, FileSpreadsheet, Printer } from 'lucide-react';
 import useFetch from '../hooks/useFetch';
+import { LoadingPanel, LoadError, RefreshButton } from '../components/Loading';
 import config, { show } from '../components/config';
 import { downloadXlsx as downloadXlsxFile } from '../utils/downloadXlsx';
 
@@ -39,8 +40,8 @@ const columnLabel = (key) => ({
 function Table({ name }) {
   const [source, gender] = reports[name];
   const cfg = config[source];
-  const { data, error } = useFetch(cfg.path);
-  const { data: activities, error: activitiesError } = useFetch('/activities');
+  const { data, error, loading, load } = useFetch(cfg.path);
+  const { data: activities, error: activitiesError } = useFetch(source === 'Attendance' || source === 'Participants' ? '/activities' : null);
   const [XLSX, setXLSX] = useState(null);
   const [xlsxError, setXlsxError] = useState('');
   const [downloadMessage, setDownloadMessage] = useState('');
@@ -99,10 +100,13 @@ function Table({ name }) {
       <div className="report-print-meta"><h2>{reportTitles[name]}</h2><p>{rows.length} diiwaan {reportDetails && <span>{reportDetails}</span>}<span>La diyaariyey {new Date().toLocaleString()}</span></p></div>
     </header>
     <div className="report-actions print:hidden">
+      <RefreshButton loading={loading} onRefresh={load} />
       <button className="btn report-excel-btn" disabled={!data || !XLSX} onClick={downloadXlsx}><FileSpreadsheet size={18} />{XLSX ? 'Soo dejiso Excel' : 'Diyaarinaya Excel…'}</button>
       <button className="report-secondary-btn" disabled={!data} onClick={download}><Download size={17} />CSV</button>
       <button className="report-secondary-btn" onClick={() => print()}><Printer size={17} />Daabac / PDF</button>
     </div>
+    {!data && loading && <LoadingPanel />}
+    {error && <LoadError message={error} onRetry={load} />}
     {xlsxError && <p role="alert" className="report-export-error">Excel lama diyaarin karin: {xlsxError}</p>}
     {downloadMessage && <p role="status" className="report-export-success">{downloadMessage}</p>}
     {(source === 'Attendance' || source === 'Participants') && <div className="flex flex-wrap gap-2 print:hidden">

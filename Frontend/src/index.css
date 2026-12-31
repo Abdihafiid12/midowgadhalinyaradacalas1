@@ -4,6 +4,58 @@ input, select { @apply w-full rounded-md border border-slate-300 bg-white px-3 p
 .btn { @apply rounded-md bg-blue-900 px-4 py-2 text-white hover:bg-blue-800; }
 .card { @apply rounded-lg border border-sky-100 bg-white p-4; }
 
+.page-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.refresh-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid #bfdbfe;
+  border-radius: 10px;
+  background: #fff;
+  color: #1e3a8a;
+  font-weight: 600;
+  transition: background 150ms ease, box-shadow 150ms ease;
+}
+.refresh-button:hover:not(:disabled) { background: #eff6ff; box-shadow: 0 3px 10px #1e40af18; }
+.refresh-button:disabled, .btn:disabled { cursor: wait; opacity: .7; }
+
+.loading-panel {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 104px;
+  padding: 20px;
+  border: 1px solid #dbeafe;
+  border-radius: 16px;
+  background: linear-gradient(120deg, #fff, #eff6ff);
+  color: #1e3a8a;
+}
+.loading-panel p, .load-error p { margin: 3px 0 0; color: #64748b; font-size: .875rem; }
+.loading-indicator { display: grid; place-items: center; width: 42px; height: 42px; flex: 0 0 auto; border-radius: 50%; background: #dbeafe; }
+.loading-spin { animation: loading-rotate 850ms linear infinite; }
+.loading-indicator .loading-spin { width: 23px; height: 23px; border: 3px solid #93c5fd; border-top-color: #1d4ed8; border-radius: 50%; }
+.loading-lines { display: grid; gap: 7px; width: min(25%, 180px); margin-left: auto; }
+.loading-lines i { height: 7px; border-radius: 8px; background: #dbeafe; animation: loading-pulse 1.3s ease-in-out infinite alternate; }
+.loading-lines i:nth-child(2) { width: 80%; }
+.loading-lines i:nth-child(3) { width: 60%; }
+.load-error { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 14px; border: 1px solid #fecaca; border-radius: 12px; background: #fff1f2; color: #9f1239; }
+.load-error button { margin-left: auto; border: 1px solid #fda4af; border-radius: 8px; padding: 7px 12px; font-weight: 600; }
+@keyframes loading-rotate { to { transform: rotate(360deg); } }
+@keyframes loading-pulse { to { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) {
+  .loading-spin, .loading-lines i { animation: none; }
+}
+
 @page {
   size: A4 portrait;
   margin: 12mm 10mm;
