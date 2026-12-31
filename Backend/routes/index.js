@@ -1,0 +1,20 @@
+import { Router } from 'express';
+import rateLimit from 'express-rate-limit';
+import * as M from '../models/index.js';
+import crud from '../controllers/crud.js';
+import { login } from '../controllers/auth.js';
+import { summary } from '../controllers/reports.js';
+import { protect, allow } from '../middleware/index.js';
+
+const r = Router();
+r.post('/auth/login', rateLimit({ windowMs: 15 * 60_000, limit: 10 }), login);
+r.use(protect);
+r.get('/reports/summary', summary);
+r.use('/members', crud(M.Member, { cascade: [[M.GroupMember, 'member'], [M.Attendance, 'member'], [M.ActivityParticipant, 'member']] }));
+r.use('/groups', crud(M.Group, { cascade: [[M.GroupMember, 'group']] }));
+r.use('/group-members', crud(M.GroupMember, { populate: 'group member' }));
+r.use('/activities', crud(M.Activity, { cascade: [[M.Attendance, 'activity'], [M.ActivityParticipant, 'activity']] }));
+r.use('/participants', crud(M.ActivityParticipant, { populate: 'activity member' }));
+r.use('/attendance', crud(M.Attendance, { populate: 'activity member' }));
+r.use('/users', allow('admin'), crud(M.User));
+export default r;
