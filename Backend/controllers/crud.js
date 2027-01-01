@@ -7,7 +7,6 @@ export default function crud(Model, { populate = '', cascade = [] } = {}) {
   const uniqueFields = Object.entries(Model.schema.paths)
     .filter(([, path]) => path.options.unique)
     .map(([field]) => field);
-  if (Model.modelName === 'Member') uniqueFields.push('email');
   const assertUnique = async (values, current) => {
     for (const field of uniqueFields) {
       const value = values[field];

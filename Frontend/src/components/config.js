@@ -7,7 +7,7 @@ const attendanceStatuses = [['Present', 'Jooga'], ['Absent', 'Maqan'], ['Excused
 const participantStatuses = [['Registered', 'Diiwaangashan'], ['Participated', 'Ka qaybgalay'], ['Missed', 'Maqnaa']];
 export default {
   Members: { path: '/members', filters: ['gender', 'status'], cols: ['memberId', 'fullName', 'phone', 'gender', 'district', 'status'], fields: [
-    ['fullName', 'Full name'], ['gender', 'Gender', ['Male', 'Female']], ['dateOfBirth', 'Date of birth', 'date'], ['phone', 'Phone', 'tel'],
+    ['fullName', 'Full name'], ['gender', 'Gender', ['Male', 'Female']], ['dateOfBirth', 'Date of birth (optional)', 'date', true], ['phone', 'Phone', 'tel'],
     ['email', 'Email', 'email', true], ['address', 'Address'], ['district', 'District'], ['education', 'Education level (optional)', 'text', true],
     ['skills', 'Skills and interests (optional)', 'text', true], ['registrationDate', 'Registration date', 'date', true],
     ['status', 'Status', ['Active', 'Inactive']], ['photo', 'Profile photo (optional)', 'file', true]] },
