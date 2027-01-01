@@ -15,9 +15,10 @@ const str = { type: String, trim: true, maxlength: 500 };
 const req = { ...str, required: true };
 const ref = (r) => ({ type: Schema.Types.ObjectId, ref: r, required: true });
 const pick = (values, d) => ({ type: String, enum: values, default: d, required: true });
-const make = (name, def, index) => {
+const make = (name, def, index, indexes = []) => {
   const s = new Schema(def, { timestamps: true });
   if (index) s.index(index, { unique: true });
+  for (const [keys, options] of indexes) s.index(keys, options);
   return scopedModel(model(name, s));
 };
 
@@ -37,13 +38,16 @@ export const Member = make('Member', {
   fullName: req,
   gender: { ...req, enum: ['Male', 'Female'] },
   dateOfBirth: { type: Date, validate: [(v) => !v || v < new Date(), 'Date of birth must be in the past'] },
-  phone: { ...req, match: [/^\+?[\d\s-]{7,20}$/, 'Invalid phone number'] },
+  phone: { ...req, unique: true, match: [/^\+?[\d\s-]{7,20}$/, 'Invalid phone number'] },
   email: { ...str, lowercase: true, match: [/^$|^\S+@\S+\.\S+$/, 'Invalid email'] },
   address: req, district: req, education: str, skills: str,
   registrationDate: { type: Date, default: Date.now },
   photo: { type: String, maxlength: 2_000_000, match: [/^$|^data:image\/(png|jpeg|webp);base64,/, 'Photo must be PNG, JPG or WebP'] },
   status: pick(['Active', 'Inactive'], 'Active'),
-});
+}, undefined, [
+  [{ fullName: 1 }, { name: 'fullName_unique_ci', unique: true, collation: { locale: 'en', strength: 2 } }],
+  [{ email: 1 }, { name: 'email_unique_ci', unique: true, collation: { locale: 'en', strength: 2 }, partialFilterExpression: { email: { $type: 'string', $gt: '' } } }],
+]);
 export const Group = make('Group', { name: { ...req, unique: true }, description: str });
 export const GroupMember = make('GroupMember', { group: ref('Group'), member: ref('Member'), role: pick(['Member', 'Leader'], 'Member') }, { group: 1, member: 1 });
 export const Activity = make('Activity', { title: req, type: pick(['Meeting', 'Event', 'Training'], 'Meeting'), date: { type: Date, required: true }, location: req, description: str });

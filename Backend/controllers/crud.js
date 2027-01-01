@@ -7,17 +7,19 @@ export default function crud(Model, { populate = '', cascade = [] } = {}) {
   const uniqueFields = Object.entries(Model.schema.paths)
     .filter(([, path]) => path.options.unique)
     .map(([field]) => field);
+  if (Model.modelName === 'Member') uniqueFields.push('fullName', 'email');
   const assertUnique = async (values, current) => {
     for (const field of uniqueFields) {
       const value = values[field];
       if (typeof value !== 'string' || value.trim() === '') continue;
-      const normalized = field === 'email' ? value.trim().toLowerCase() : value.trim();
+      const ignoreCase = field === 'email' || field === 'fullName';
+      const normalized = ignoreCase ? value.trim().toLowerCase() : value.trim();
       const currentValue = current?.get(field);
       if (currentValue != null) {
-        const currentNormalized = field === 'email' ? String(currentValue).trim().toLowerCase() : String(currentValue).trim();
+        const currentNormalized = ignoreCase ? String(currentValue).trim().toLowerCase() : String(currentValue).trim();
         if (normalized === currentNormalized) continue;
       }
-      const query = field === 'email'
+      const query = ignoreCase
         ? { [field]: new RegExp(`^${value.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') }
         : { [field]: normalized };
       if (current) query._id = { $ne: current._id };
@@ -26,6 +28,7 @@ export default function crud(Model, { populate = '', cascade = [] } = {}) {
           phone: 'Lambarkan telefoonka hore ayaa loo isticmaalay.',
           email: 'Iimaylkan hore ayaa loo isticmaalay.',
           memberId: 'Aqoonsigan xubinta hore ayaa loo isticmaalay.',
+          fullName: 'Magacan hore ayaa loo diiwaangeliyey.',
         };
         throw Object.assign(new Error(messages[field] || 'Xogtan hore ayay u jirtaa.'), { status: 409 });
       }
