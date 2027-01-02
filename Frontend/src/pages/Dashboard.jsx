@@ -23,7 +23,13 @@ export default function Dashboard() {
         <Bars title="Members by district" items={d.districts.map((x) => [x._id, x.n])} />
         <Bars title="Attendance" items={d.attendance.map((x) => [x._id, x.n])} />
       </div>
-      <div className="card"><h2 className="font-bold">Recent registrations</h2>{d.recent.map((m) => <p key={m._id}>{m.fullName}, {m.district} ({m.memberId})</p>)}</div>
+      <div className="card recent-with-chairman">
+        <div><h2 className="font-bold">Recent registrations</h2>{d.recent.map((m) => <p key={m._id}>{m.fullName}, {m.district} ({m.memberId})</p>)}</div>
+        <figure className="chairman-card">
+          <img src="/chairman.jpg" alt="Eng. Abdullahi Ali Yuusuf" width="396" height="512" />
+          <figcaption><span>Gudoomiyaha Dhalinyarada Calas</span><strong>Eng. Abdullahi Ali Yuusuf</strong></figcaption>
+        </figure>
+      </div>
     </>}
   </section>;
 }
