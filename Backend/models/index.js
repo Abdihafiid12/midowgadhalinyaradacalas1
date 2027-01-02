@@ -1,6 +1,7 @@
 import mongoose from 'mongoose/lib/index.js';
 import bcrypt from 'bcryptjs';
 import { AsyncLocalStorage } from 'node:async_hooks';
+import { isGmailAddress } from '../../shared/gmail.js';
 export const databaseScope = new AsyncLocalStorage();
 const scopedModel = (base) => new Proxy(base, {
   get(target, key, receiver) {
@@ -24,7 +25,10 @@ const make = (name, def, index, indexes = []) => {
 
 const user = new Schema({
   name: req,
-  email: { ...req, unique: true, lowercase: true, match: /^\S+@\S+\.\S+$/ },
+  email: { ...req, unique: true, lowercase: true, validate: {
+    validator(value) { return !this.isModified('email') || isGmailAddress(value); },
+    message: 'Geli Gmail sax ah oo ku dhammaada @gmail.com.',
+  } },
   password: { type: String, required: true, minlength: 8, select: false },
   role: pick(['admin', 'staff'], 'staff'),
 }, { timestamps: true });

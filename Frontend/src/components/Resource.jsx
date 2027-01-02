@@ -7,8 +7,9 @@ import { expandScientific } from '../utils/identifier';
 import { downloadXlsx } from '../utils/downloadXlsx';
 import { LoadingPanel, LoadError, RefreshButton } from './Loading';
 import { ParticipationToolbar, BulkParticipation, ParticipationHistory } from './ParticipationTools';
+import { gmailPattern } from '../../../shared/gmail.js';
 
-function Field({ def: [key, label, type = 'text', optional], value, editing, set, onNavigate, localSomali }) {
+function Field({ def: [key, label, type = 'text', optional], value, editing, set, onNavigate, localSomali, gmailOnly }) {
   const refs = useFetch(type.ref || null);
   const options = type.ref ? (refs.data || []).map?.((x) => [x._id, show(x)]) : Array.isArray(type) && type.map((x) => Array.isArray(x) ? x : [x, x]);
   const required = !optional && !(editing && type === 'password');
@@ -36,7 +37,10 @@ function Field({ def: [key, label, type = 'text', optional], value, editing, set
       </p>}
     </>
       : type === 'file' ? <input type="file" accept="image/png,image/jpeg,image/webp" onChange={upload} />
-      : <input type={type} required={required} value={value || ''} onChange={(e) => set(key, e.target.value)} />}
+      : <input type={type} required={required} value={value || ''}
+          pattern={gmailOnly ? gmailPattern : undefined}
+          title={gmailOnly ? 'Geli Gmail sax ah oo ku dhammaada @gmail.com.' : undefined}
+          onChange={(e) => set(key, e.target.value)} />}
   </label>;
 }
 
@@ -219,7 +223,7 @@ export default function Resource({ title, cfg, admin, onNavigate }) {
       <div><p className="font-semibold">{isSuccess ? 'Waa lagu guuleystay' : 'Fadlan hubi xogta'}</p><p className="mt-1 text-sm">{feedback}</p></div>
     </div>}
     {form && <form onSubmit={save} className={`card grid gap-3 sm:grid-cols-2 ${isAttendance ? 'attendance-form' : ''}`}>
-      {cfg.fields.map((f) => <Field key={f[0]} def={f} value={form[f[0]]} editing={!!form._id} set={(k, v) => setForm((old) => ({ ...old, [k]: v }))} onNavigate={onNavigate} localSomali={localSomali} />)}
+      {cfg.fields.map((f) => <Field key={f[0]} def={f} value={form[f[0]]} editing={!!form._id} set={(k, v) => setForm((old) => ({ ...old, [k]: v }))} onNavigate={onNavigate} localSomali={localSomali} gmailOnly={title === 'Users' && f[0] === 'email'} />)}
       <div className="flex gap-3 sm:col-span-2"><button className="btn">{localSomali ? 'Kaydi' : 'Save'}</button><button type="button" onClick={() => setForm(null)}>{localSomali ? 'Ka noqo' : 'Cancel'}</button></div>
     </form>}
     {view && <div className={`card ${isAttendance ? 'attendance-form' : ''}`}>

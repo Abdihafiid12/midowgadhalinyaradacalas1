@@ -1,5 +1,6 @@
 {
   "name": "yrms",
+  "type": "module",
   "private": true,
   "scripts": {
     "build": "npm run build --prefix Frontend",
