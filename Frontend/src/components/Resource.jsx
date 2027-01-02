@@ -6,6 +6,7 @@ import { show, showField } from './config';
 import { expandScientific } from '../utils/identifier';
 import { downloadXlsx } from '../utils/downloadXlsx';
 import { LoadingPanel, LoadError, RefreshButton } from './Loading';
+import { ParticipationToolbar, BulkParticipation, ParticipationHistory } from './ParticipationTools';
 
 function Field({ def: [key, label, type = 'text', optional], value, editing, set, onNavigate, localSomali }) {
   const refs = useFetch(type.ref || null);
@@ -60,7 +61,9 @@ export default function Resource({ title, cfg, admin, onNavigate }) {
   const [importing, setImporting] = useState(false);
   const [XLSX, setXLSX] = useState(null);
   const [xlsxError, setXlsxError] = useState('');
+  const [participationMode, setParticipationMode] = useState(null);
   const isAttendance = title === 'Attendance';
+  const hasParticipationTools = isAttendance || title === 'Participants';
   const localSomali = isAttendance || title === 'Participants';
   const displayTitle = isAttendance ? 'Xaadirinta' : title === 'Participants' ? 'Ka qaybgalayaasha' : title;
   useEffect(() => {
@@ -181,6 +184,15 @@ export default function Resource({ title, cfg, admin, onNavigate }) {
       setImporting(false);
     }
   };
+  const changeParticipationMode = (mode) => { setParticipationMode(mode); setForm(null); setView(null); };
+  if (participationMode === 'history') return <section className="space-y-3">
+    <div className="page-heading"><h1 className="text-2xl font-bold text-blue-950">{displayTitle}</h1>
+      <RefreshButton loading={loading} onRefresh={load} /></div>
+    <ParticipationToolbar mode={participationMode} setMode={changeParticipationMode} />
+    {loading && !data && <LoadingPanel />}
+    {error && <LoadError message={error} onRetry={load} />}
+    {data && <ParticipationHistory attendance={isAttendance} data={data} />}
+  </section>;
   return <section className={`space-y-3 ${isAttendance ? 'attendance-page' : ''}`}>
     <div className={`flex justify-between ${isAttendance ? 'attendance-actions' : ''}`}><h1 className="text-2xl font-bold text-blue-950">{displayTitle}</h1><div className="flex flex-wrap gap-2">
       <RefreshButton loading={loading} onRefresh={load} />
@@ -189,6 +201,10 @@ export default function Resource({ title, cfg, admin, onNavigate }) {
       {isAttendance && <button type="button" className="attendance-print-btn" onClick={() => window.print()}><Printer size={17} />Daabac</button>}
       <button className="btn" onClick={() => { setMsg(''); setForm({}); }}>{localSomali ? 'Ku dar' : 'Add'}</button>
     </div></div>
+    {hasParticipationTools && <ParticipationToolbar mode={participationMode} setMode={changeParticipationMode} />}
+    {participationMode === 'bulk' && <BulkParticipation attendance={isAttendance} onSaved={() => {
+      setMsg('Xogta waa la kaydiyey.'); setParticipationMode(null); load();
+    }} />}
     {!data && loading && <LoadingPanel />}
     {error && <LoadError message={error} onRetry={load} />}
     {isAttendance && xlsxError && <p role="alert" className="report-export-error">Excel lama diyaarin karin: {xlsxError}</p>}

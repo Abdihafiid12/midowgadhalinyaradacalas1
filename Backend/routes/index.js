@@ -2,6 +2,7 @@ import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 import * as M from '../models/index.js';
 import crud from '../controllers/crud.js';
+import bulkParticipation from '../controllers/bulkParticipation.js';
 import { login } from '../controllers/auth.js';
 import { summary } from '../controllers/reports.js';
 import { protect, allow } from '../middleware/index.js';
@@ -14,6 +15,8 @@ r.use('/members', crud(M.Member, { cascade: [[M.GroupMember, 'member'], [M.Atten
 r.use('/groups', crud(M.Group, { cascade: [[M.GroupMember, 'group']] }));
 r.use('/group-members', crud(M.GroupMember, { populate: 'group member' }));
 r.use('/activities', crud(M.Activity, { cascade: [[M.Attendance, 'activity'], [M.ActivityParticipant, 'activity']] }));
+r.post('/participants/bulk', bulkParticipation(M.ActivityParticipant, M.Member, M.Activity));
+r.post('/attendance/bulk', bulkParticipation(M.Attendance, M.Member, M.Activity));
 r.use('/participants', crud(M.ActivityParticipant, { populate: 'activity member' }));
 r.use('/attendance', crud(M.Attendance, { populate: 'activity member' }));
 r.use('/users', allow('admin'), crud(M.User));
